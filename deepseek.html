@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ProLearn | Profil + Reyting + Yozish mashqi | Zamonaviy ta'lim</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #0a0f1c; --surface: #0e1629; --surface2: #1a233a;
+            --primary: #3b82f6; --accent: #8b5cf6; --secondary: #10b981;
+            --text: #f1f5f9; --muted: #94a3b8; --border: rgba(59,130,246,0.3);
+            --gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            --card-bg: rgba(14, 22, 41, 0.9);
+            --locked: #4b5563;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+        :root.light-mode {
+            --bg: #f8fafc; --surface: #ffffff; --surface2: #eef2ff;
+            --primary: #2563eb; --text: #0f172a; --muted: #334155;
+            --card-bg: #ffffff; --border: rgba(37,99,235,0.2);
+            --locked: #9ca3af;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; transition: all 0.3s ease; scroll-behavior: smooth; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--surface2); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+        
+        /* Header */
+        .glass-header {
+            position: sticky; top: 0; z-index: 100; backdrop-filter: blur(16px);
+            background: rgba(10,15,28,0.8); border-bottom: 1px solid var(--border);
+            padding: 0.8rem 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+        }
+        :root.light-mode .glass-header { background: rgba(255,255,255,0.85); }
+        .logo { font-size: 1.7rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; cursor: pointer; transition: transform 0.3s; }
+        .logo:hover { transform: scale(1.05); }
+        .nav-links { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+        .nav-links a { color: var(--text); text-decoration: none; font-weight: 500; border-bottom: 2px solid transparent; transition: 0.3s; cursor: pointer; padding: 0.4rem 0; }
+        .nav-links a:hover, .nav-links a.active { border-bottom-color: var(--primary); color: var(--primary); transform: translateY(-2px); }
+        
+        /* Profil dropdown */
+        .profile-container { position: relative; }
+        .profile-btn {
+            display: flex; align-items: center; gap: 0.6rem; background: var(--surface2); border: 1px solid var(--border);
+            padding: 0.45rem 1rem; border-radius: 2rem; cursor: pointer; transition: all 0.3s ease;
+        }
+        .profile-btn:hover { background: var(--primary); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(59,130,246,0.3); }
+        .profile-avatar { width: 32px; height: 32px; background: var(--gradient); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .profile-name { font-weight: 600; }
+        .dropdown-menu {
+            position: absolute; top: 55px; right: 0; background: var(--surface); border: 1px solid var(--border);
+            border-radius: 1rem; width: 280px; padding: 0.8rem; opacity: 0; visibility: hidden; transform: translateY(-10px);
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); z-index: 1000; box-shadow: 0 20px 35px -10px rgba(0,0,0,0.3);
+        }
+        .dropdown-menu.show { opacity: 1; visibility: visible; transform: translateY(0); }
+        .dropdown-header { display: flex; align-items: center; gap: 0.8rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); margin-bottom: 0.8rem; }
+        .dropdown-stats { padding: 0.5rem 0; }
+        .rating-stars { display: flex; gap: 0.2rem; margin: 0.3rem 0; }
+        .dropdown-item { padding: 0.6rem 0.8rem; border-radius: 0.6rem; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 0.6rem; }
+        .dropdown-item:hover { background: var(--surface2); transform: translateX(5px); }
+        
+        /* Writing modal */
+        .writing-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 2000; animation: fadeIn 0.3s ease; }
+        .writing-card { background: var(--surface); border-radius: 1.5rem; padding: 2rem; width: 90%; max-width: 500px; border: 1px solid var(--border); transform: scale(0.9); transition: transform 0.3s; animation: scaleIn 0.3s ease forwards; }
+        @keyframes scaleIn { to { transform: scale(1); } }
+        .writing-card textarea { width: 100%; height: 150px; background: var(--surface2); border: 1px solid var(--border); border-radius: 0.8rem; padding: 0.8rem; color: var(--text); font-size: 1rem; margin: 1rem 0; resize: vertical; }
+        
+        .btn-primary, .btn-outline { padding: 0.55rem 1.3rem; border-radius: 2rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; border: none; }
+        .btn-primary { background: var(--gradient); color: white; box-shadow: 0 4px 12px rgba(59,130,246,0.3); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(59,130,246,0.4); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; transform: translateY(-2px); }
+        
+        .hero { max-width: 1280px; margin: 2rem auto; padding: 2rem 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; animation: fadeInUp 0.6s ease; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .hero h1 { font-size: clamp(2rem,5vw,3.3rem); font-weight: 800; background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .stats { max-width: 1280px; margin: 0 auto 2rem; padding: 0 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+        .stat-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 1.2rem; padding: 1.2rem; flex: 1; text-align: center; transition: all 0.3s; cursor: pointer; }
+        .stat-card:hover { transform: translateY(-5px); border-color: var(--primary); box-shadow: 0 10px 25px -10px var(--primary); }
+        .stat-card h3 { font-size: 2rem; background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .section-title { font-size: 2rem; font-weight: 700; margin-bottom: 2rem; position: relative; display: inline-block; }
+        .section-title:after { content: ''; position: absolute; bottom: -10px; left: 0; width: 60%; height: 3px; background: var(--gradient); border-radius: 3px; animation: slideIn 0.5s ease; }
+        @keyframes slideIn { from { width: 0; } to { width: 60%; } }
+        .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.8rem; margin-top: 1rem; }
+        .course-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 1.2rem; padding: 1.5rem; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; animation: fadeInUp 0.5s ease; }
+        .course-card:hover { transform: translateY(-8px) scale(1.02); border-color: var(--primary); box-shadow: 0 20px 35px -12px rgba(59,130,246,0.4); }
+        .rating { display: flex; gap: 0.2rem; margin: 0.7rem 0; }
+        .star { cursor: pointer; font-size: 1.3rem; color: #facc15; transition: transform 0.2s; }
+        .star:hover { transform: scale(1.2); }
+        .toast { position: fixed; bottom: 20px; right: 20px; background: var(--gradient); color: white; padding: 0.8rem 1.5rem; border-radius: 2rem; opacity: 0; transform: translateY(20px); transition: 0.3s; z-index: 1200; pointer-events: none; }
+        
+        /* Course detail modal styles */
+        .full-detail { position: fixed; top: 0; left: 0; width: 100%; height: 100%; overflow-y: auto; background: var(--bg); z-index: 200; padding: 1.5rem; animation: fadeIn 0.3s; }
+        .topic-item { background: var(--surface2); margin: 0.6rem 0; padding: 0.9rem; border-radius: 0.8rem; display: flex; justify-content: space-between; align-items: center; transition: 0.3s; border-left: 4px solid var(--primary); }
+        .topic-item.unlocked { cursor: pointer; }
+        .topic-item.unlocked:hover { background: var(--primary); transform: translateX(8px); color: white; }
+        .topic-item.locked { opacity: 0.5; filter: blur(1px); border-left-color: var(--locked); cursor: not-allowed; }
+        .completed-badge { background: var(--secondary); padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; animation: pulse 0.5s; }
+        @keyframes pulse { 0% { transform: scale(0.9); } 100% { transform: scale(1); } }
+        .two-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        @media (max-width: 800px) { .hero { grid-template-columns: 1fr; text-align: center; } .two-columns { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header class="glass-header">
+    <div class="logo" onclick="scrollToSection('home')">🚀 ProLearn</div>
+    <div class="nav-links">
+        <a data-nav="home">Bosh sahifa</a>
+        <a data-nav="catalog">Kurslar</a>
+        <a data-nav="features">Xususiyatlar</a>
+        <a data-nav="contact">Aloqa</a>
+    </div>
+    <div style="display:flex; gap:0.8rem; align-items:center;">
+        <button class="theme-btn" id="themeToggle" style="background: var(--surface2); border: none; font-size: 1.2rem; padding: 0.45rem 0.9rem; border-radius: 2rem; cursor: pointer;">🌙</button>
+        <div class="profile-container">
+            <div class="profile-btn" id="profileBtn">
+                <div class="profile-avatar" id="avatarLetter">U</div>
+                <span class="profile-name" id="profileName">User</span>
+                <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+            </div>
+            <div class="dropdown-menu" id="dropdownMenu">
+                <div class="dropdown-header">
+                    <div class="profile-avatar" style="width: 45px; height: 45px; font-size: 1.2rem;">👤</div>
+                    <div>
+                        <div id="dropdownUserName" style="font-weight: bold;">User</div>
+                        <div id="dropdownUserLevel" style="font-size: 0.8rem; color: var(--muted);">Bronze o‘quvchi</div>
+                    </div>
+                </div>
+                <div class="dropdown-stats">
+                    <div>⭐ Reyting: <span id="userRating">0</span>/5</div>
+                    <div class="rating-stars" id="userRatingStars"></div>
+                    <div>🏆 Tugatilgan mavzular: <span id="completedTopicsCount">0</span>/80</div>
+                    <div>📊 Umumiy ball: <span id="totalScore">0</span>%</div>
+                </div>
+                <div class="dropdown-item" id="writingPracticeBtn">
+                    <i class="fas fa-pen-fancy"></i> ✍️ Yozish mashqi
+                </div>
+                <div class="dropdown-item" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Chiqish
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section id="home" class="hero">
+        <div><span style="color: var(--secondary);">🎓 Profil + Reyting + Yozish mashqi</span>
+            <h1>Bilimingizni baholang va rivojlantiring</h1>
+            <p>Har bir mavzu: video → test (1 daqiqa) → reyting oshadi. Profilni bosing va yozish mashqini bajaring!</p>
+            <div style="margin-top:1.5rem;"><button class="btn-primary" id="heroCatalogBtn">Kurslarni ochish</button></div>
+        </div>
+        <div><img src="https://images.pexels.com/photos/3184418/pexels-photo-3184418.jpeg?auto=compress&cs=tinysrgb&w=800" style="width:100%; border-radius:1.2rem; box-shadow: 0 20px 30px -15px rgba(0,0,0,0.3);" alt="learning"></div>
+    </section>
+
+    <div class="stats"><div class="stat-card"><h3>20+</h3><p>Mavzu/kurs</p></div><div class="stat-card"><h3>15 min</h3><p>Video dars</p></div><div class="stat-card"><h3>5 test</h3><p>75% o‘tish + tahlil</p></div></div>
+
+    <section id="catalog" style="max-width:1280px; margin:0 auto; padding: 1rem 1.5rem 3rem;">
+        <h2 class="section-title">📚 Kurslar</h2>
+        <div class="course-grid" id="coursesGrid"></div>
+    </section>
+
+    <section id="features" style="max-width:1280px; margin:2rem auto; padding:1rem 1.5rem;">
+        <h2 class="section-title">✨ Xususiyatlar</h2>
+        <div class="course-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px,1fr));">
+            <div class="course-card">👤 <strong>Shaxsiy profil</strong><br>Reyting va yutuqlar kuzatuvi</div>
+            <div class="course-card">⭐ <strong>Reyting tizimi</strong><br>Kurslarga 5 yulduzli baho bering</div>
+            <div class="course-card">✍️ <strong>Yozish mashqi</strong><br>Profil menyusida interaktiv mashq</div>
+        </div>
+    </section>
+
+    <section id="contact" style="max-width:1280px; margin:2rem auto; padding:1rem 1.5rem;">
+        <h2 class="section-title">📬 Bog‘lanish</h2>
+        <form id="contactForm" style="background: var(--card-bg); padding: 1.8rem; border-radius: 1.2rem; max-width: 550px;">
+            <input type="text" id="contactName" placeholder="Ismingiz" required><br><br>
+            <input type="email" id="contactEmail" placeholder="Email" required><br><br>
+            <textarea rows="3" placeholder="Xabar"></textarea><br><br>
+            <button type="submit" class="btn-primary">Yuborish</button>
+        </form>
+    </section>
+</main>
+
+<footer><div style="max-width:1280px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1.5rem;"><div><h4>ProLearn</h4><p>Reyting + Yozish mashqi</p></div><div><a data-nav="home">Bosh sahifa</a><br><a data-nav="catalog">Kurslar</a></div><div>© 2026 ProLearn</div></div></footer>
+
+<div id="toastMsg" class="toast">Xabar</div>
+
+<!-- Yozish mashqi modal -->
+<div id="writingModal" class="writing-modal">
+    <div class="writing-card">
+        <h3><i class="fas fa-pen-fancy"></i> Yozish mashqi</h3>
+        <p>Bugungi mavzu: "Kelajak kasbi — IT sohasi" haqida 50-100 so'zlik matn yozing.</p>
+        <textarea id="writingText" placeholder="Fikrlaringizni yozing..."></textarea>
+        <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+            <button class="btn-outline" id="closeWritingBtn">Bekor qilish</button>
+            <button class="btn-primary" id="submitWritingBtn">Yuborish</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Reyting va profil ma'lumotlari
+    let userProfile = {
+        name: "User",
+        rating: 0,
+        completedTopics: 0,
+        totalTopics: 80,
+        totalScore: 0
+    };
+    
+    function updateProfileUI() {
+        document.getElementById("profileName").innerText = userProfile.name;
+        document.getElementById("avatarLetter").innerText = userProfile.name.charAt(0).toUpperCase();
+        document.getElementById("dropdownUserName").innerText = userProfile.name;
+        document.getElementById("userRating").innerText = userProfile.rating;
+        document.getElementById("completedTopicsCount").innerText = userProfile.completedTopics;
+        document.getElementById("totalScore").innerText = userProfile.totalScore;
+        
+        let level = "Bronze";
+        if(userProfile.completedTopics >= 40) level = "Silver";
+        if(userProfile.completedTopics >= 60) level = "Gold";
+        if(userProfile.completedTopics >= 75) level = "Platinum";
+        document.getElementById("dropdownUserLevel").innerHTML = `🏅 ${level} o‘quvchi`;
+        
+        const starsDiv = document.getElementById("userRatingStars");
+        starsDiv.innerHTML = "";
+        for(let i=1; i<=5; i++) {
+            starsDiv.innerHTML += `<span style="color: ${i <= userProfile.rating ? '#facc15' : '#aaa'};">★</span>`;
+        }
+    }
+    
+    function updateUserRating(newRating) {
+        userProfile.rating = newRating;
+        updateProfileUI();
+    }
+    
+    function addCompletedTopic() {
+        userProfile.completedTopics++;
+        updateProfileUI();
+        showToast(`🎉 Tabriklaymiz! ${userProfile.completedTopics} ta mavzu tugatildi.`);
+    }
+    
+    // Kurs va mavzu ma'lumotlari
+    const coursesData = [
+        { id: 1, name: "HTML & CSS Master", desc: "Veb asoslari", level: "Boshlang‘ich", students: "4200", videoFile: "https://www.w3schools.com/html/mov_bbb.mp4" },
+        { id: 2, name: "Python Dasturlash", desc: "Sintaksis va logika", level: "Boshlang‘ich", students: "6800", videoFile: "https://www.w3schools.com/html/mov_bbb.mp4" },
+        { id: 3, name: "Django Full-Stack", desc: "Backend qurish", level: "O‘rta", students: "3100", videoFile: "https://www.w3schools.com/html/mov_bbb.mp4" },
+        { id: 4, name: "JavaScript Modern", desc: "ES6+, React", level: "O‘rta", students: "5300", videoFile: "https://www.w3schools.com/html/mov_bbb.mp4" }
+    ];
+    
+    function getHTMLQuestions() {
+        return [
+            { text: "HTML nima degani?", options: ["Hyper Text Markup Language", "High Tech Modern Language", "Hyper Transfer Markup Language"], correct: 0 },
+            { text: "Qaysi teg eng katta sarlavha?", options: ["<h6>", "<h1>", "<heading>"], correct: 1 },
+            { text: "Rasm qo‘shish tegi?", options: ["<img>", "脉", "<pic>"], correct: 0 },
+            { text: "Link atributi?", options: ["src", "href", "link"], correct: 1 },
+            { text: "<br> tegi vazifasi?", options: ["Yangi qator", "Qalin matn", "Kursiv"], correct: 0 }
+        ];
+    }
+    
+    function generateTopicsForCourse(courseId, courseName) {
+        let topics = [];
+        for(let i = 1; i <= 20; i++) {
+            topics.push({
+                id: `${courseId}_${i}`,
+                title: `${courseName} - Mavzu ${i}: ${["Kirish","Asosiy tegler","Formatlash","Rasmlar","Linklar","Jadvallar","Ro‘yxatlar","Bloklar","Class","ID","Iframe","Formalar","Input","Media","Canvas","SVG","API","SEO","Responsive","Yakuniy"][(i-1)%20]}`,
+                videoUrl: coursesData.find(c=>c.id===courseId).videoFile,
+                guide: `📖 ${courseName} - ${i}-mavzu qo‘llanma. Videoni tomosha qiling va testni ishlang.`,
+                testQuestions: getHTMLQuestions(),
+                completed: false,
+                unlocked: i === 1
+            });
+        }
+        return topics;
+    }
+    
+    const fullTopics = {};
+    coursesData.forEach(course => { fullTopics[course.id] = generateTopicsForCourse(course.id, course.name); });
+    
+    let currentCourseId = null, currentTopicIndex = null, currentTopicObj = null;
+    let videoWatched = false, remainingSeconds = 15 * 60;
+    let testTimerInterval = null, testTimeLeft = 60;
+    
+    function renderCourses() {
+        const container = document.getElementById('coursesGrid');
+        container.innerHTML = '';
+        coursesData.forEach(course => {
+            const card = document.createElement('div');
+            card.className = 'course-card';
+            card.innerHTML = `
+                <div class="tag">${course.level}</div>
+                <h3>${course.name}</h3>
+                <p>${course.desc}</p>
+                <div>👥 ${course.students} talaba | 20 ta mavzu</div>
+                <div class="rating" data-id="${course.id}">${generateStars(course.id, 0)}</div>
+                <button class="btn-primary" style="width:100%; margin-top:12px;" onclick="openCourseTopics(${course.id})">Mavzularni ko‘rish</button>
+            `;
+            container.appendChild(card);
+        });
+        attachStars();
+    }
+    
+    function generateStars(cid, current) { let stars = ''; for(let i=1;i<=5;i++) stars += `<span class="star" data-val="${i}" style="color:${i<=current?'#facc15':'#aaa'};">★</span>`; return stars; }
+    function attachStars() {
+        document.querySelectorAll('.rating').forEach(ratingDiv => {
+            const cid = parseInt(ratingDiv.getAttribute('data-id'));
+            ratingDiv.querySelectorAll('.star').forEach(star => {
+                star.addEventListener('click', (e) => { e.stopPropagation(); const val = parseInt(star.getAttribute('data-val')); const course = coursesData.find(c=>c.id===cid); if(course) course.rating=val; ratingDiv.innerHTML = generateStars(cid, val); attachStars(); updateUserRating(val); showToast(`${course.name} ga ${val}/5 baho berildi`); });
+            });
+        });
+    }
+    
+    window.openCourseTopics = function(courseId) {
+        currentCourseId = courseId;
+        const topics = fullTopics[courseId];
+        let topicListHtml = `<div style="background:var(--card-bg); border-radius:1.2rem; padding:1.5rem;"><h2>${coursesData.find(c=>c.id===courseId).name} - Mavzular</h2><div style="display:grid; gap:0.7rem; margin-top:1rem;">`;
+        topics.forEach((topic, idx) => {
+            const isLocked = !topic.unlocked;
+            topicListHtml += `<div class="topic-item ${isLocked ? 'locked' : 'unlocked'}" onclick="${!isLocked ? `openTopicDetail(${courseId}, ${idx})` : ''}">
+                <span><strong>${topic.title}</strong> ${topic.completed ? '<span class="completed-badge">✅ Tugatilgan</span>' : ''}</span>
+                <span>🎬 15 min | 📝 1 min test</span>
+            </div>`;
+        });
+        topicListHtml += `<div style="margin-top:1.5rem;"><button class="btn-outline" onclick="closeTopicListModal()">Orqaga</button></div></div>`;
+        const modal = document.createElement('div'); modal.id = "tempTopicListModal"; modal.className = "full-detail"; modal.style.display = "block";
+        modal.innerHTML = `<div class="detail-container">${topicListHtml}</div>`;
+        document.body.appendChild(modal); document.body.style.overflow = "hidden";
+    };
+    
+    window.closeTopicListModal = function() { const modal = document.getElementById("tempTopicListModal"); if(modal) modal.remove(); document.body.style.overflow = "auto"; };
+    
+    window.openTopicDetail = function(courseId, topicIndex) {
+        closeTopicListModal();
+        currentTopicIndex = topicIndex;
+        currentTopicObj = fullTopics[courseId][topicIndex];
+        const modalHtml = `
+            <div class="detail-container">
+                <div style="display:flex; justify-content:space-between;"><h2>${currentTopicObj.title}</h2><button class="btn-outline" onclick="closeTopicDetail()">✖ Yopish</button></div>
+                <div class="two-columns">
+                    <div><video id="topicVideo" width="100%" height="320" controls><source src="${currentTopicObj.videoUrl}" type="video/mp4"></video>
+                    <div style="margin-top:1rem;"><button id="markWatchedBtn" class="btn-primary">✅ Ko‘rdim (video tugagach)</button><span id="timerDisplay" style="margin-left:1rem;">15:00</span></div></div>
+                    <div><div class="guide-box"><h3>📘 Qo‘llanma</h3><p>${currentTopicObj.guide}</p></div>
+                    <div id="testContainer" style="display:none;" class="quiz-box"><h3>📝 Test (1 daqiqa)</h3><div id="testQuestions"></div><button id="submitTestBtn" class="btn-primary">Tekshirish</button><div id="testResult"></div><div id="answerAnalysis"></div></div>
+                    <div id="practiceReward" style="display:none; background:var(--secondary); padding:1rem; border-radius:1rem;">🎉 Amaliy topshiriq ochildi!</div></div>
+                </div>
+            </div>`;
+        const detailDiv = document.createElement('div'); detailDiv.id = "topicDetailPanel"; detailDiv.className = "full-detail"; detailDiv.innerHTML = modalHtml;
+        document.body.appendChild(detailDiv); document.body.style.overflow = "hidden";
+        
+        const video = document.getElementById("topicVideo");
+        let videoEnded = false;
+        video.addEventListener("ended", () => { videoEnded = true; document.getElementById("markWatchedBtn").style.display = "inline-block"; });
+        document.getElementById("markWatchedBtn").onclick = () => {
+            if(videoEnded || video.currentTime >= video.duration - 1) {
+                document.getElementById("testContainer").style.display = "block";
+                renderTestQuestions(currentTopicObj.testQuestions);
+                startTestTimer();
+                document.getElementById("markWatchedBtn").style.display = "none";
+            } else showToast("❗ Videoni to‘liq ko‘ring!");
+        };
+        window.closeTopicDetail = function() { detailDiv.remove(); document.body.style.overflow = "auto"; if(testTimerInterval) clearInterval(testTimerInterval); };
+        document.getElementById("submitTestBtn").onclick = () => evaluateTest();
+    };
+    
+    function startTestTimer() {
+        if(testTimerInterval) clearInterval(testTimerInterval);
+        testTimeLeft = 60;
+        testTimerInterval = setInterval(() => { if(testTimeLeft <= 0) { clearInterval(testTimerInterval); showToast("⏰ Vaqt tugadi!"); } else testTimeLeft--; }, 1000);
+    }
+    
+    function renderTestQuestions(questions) {
+        let html = ""; questions.forEach((q, idx) => { html += `<div><p>${idx+1}. ${q.text}</p>${q.options.map((opt,i)=>`<label><input type="radio" name="q${idx}" value="${i}"> ${opt}</label><br>`).join('')}</div>`; });
+        document.getElementById("testQuestions").innerHTML = html;
+    }
+    
+    function evaluateTest() {
+        if(testTimerInterval) clearInterval(testTimerInterval);
+        const questions = currentTopicObj.testQuestions;
+        let score = 0, answers = [];
+        questions.forEach((q, idx) => {
+            const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+            const userVal = selected ? parseInt(selected.value) : -1;
+            if(userVal === q.correct) score++;
+            answers.push({ question: q.text, userAnswer: userVal !== -1 ? q.options[userVal] : "Berilmagan", correctAnswer: q.options[q.correct], isCorrect: userVal === q.correct });
+        });
+        const percent = (score/questions.length)*100;
+        let analysis = `<h4>📊 Tahlil:</h4>`; answers.forEach((a,i)=>{ analysis += `<div>${i+1}. ${a.question}<br>${a.isCorrect ? '✅' : '❌'} Siz: ${a.userAnswer} | To‘g‘ri: ${a.correctAnswer}</div>`; });
+        document.getElementById("answerAnalysis").innerHTML = analysis;
+        if(percent >= 75) {
+            document.getElementById("testResult").innerHTML = `<span style="color:var(--secondary);">✅ ${score}/${questions.length} (${percent}%) — 75%!</span>`;
+            document.getElementById("practiceReward").style.display = "block";
+            if(!currentTopicObj.completed) {
+                currentTopicObj.completed = true;
+                addCompletedTopic();
+                const topics = fullTopics[currentCourseId];
+                const nextIdx = currentTopicIndex + 1;
+                if(nextIdx < topics.length && !topics[nextIdx].unlocked) { topics[nextIdx].unlocked = true; showToast(`🔓 "${topics[nextIdx].title}" ochildi!`); }
+            }
+        } else document.getElementById("testResult").innerHTML = `<span style="color:var(--danger);">❌ ${score}/${questions.length} (${percent}%). 75% kerak!</span>`;
+    }
+    
+    // Profil dropdown
+    const profileBtn = document.getElementById("profileBtn");
+    const dropdown = document.getElementById("dropdownMenu");
+    profileBtn.addEventListener("click", (e) => { e.stopPropagation(); dropdown.classList.toggle("show"); });
+    document.addEventListener("click", (e) => { if(!profileBtn.contains(e.target) && !dropdown.contains(e.target)) dropdown.classList.remove("show"); });
+    
+    // Yozish mashqi
+    const writingModal = document.getElementById("writingModal");
+    document.getElementById("writingPracticeBtn").addEventListener("click", () => { writingModal.style.display = "flex"; dropdown.classList.remove("show"); });
+    document.getElementById("closeWritingBtn").addEventListener("click", () => writingModal.style.display = "none");
+    document.getElementById("submitWritingBtn").addEventListener("click", () => {
+        const text = document.getElementById("writingText").value.trim();
+        if(text.length < 20) showToast("Iltimos, kamida 20 belgi yozing!");
+        else { showToast("✅ Yozishingiz qabul qilindi! +10 ball"); userProfile.totalScore += 10; updateProfileUI(); writingModal.style.display = "none"; document.getElementById("writingText").value = ""; }
+    });
+    document.getElementById("logoutBtn").addEventListener("click", () => { showToast("🚪 Profildan chiqildi"); dropdown.classList.remove("show"); });
+    
+    function showToast(msg) { const toast = document.getElementById("toastMsg"); toast.innerText = msg; toast.style.opacity = "1"; toast.style.transform = "translateY(0)"; setTimeout(() => { toast.style.opacity = "0"; toast.style.transform = "translateY(20px)"; }, 2500); }
+    
+    // Theme
+    const themeBtn = document.getElementById("themeToggle");
+    let theme = localStorage.getItem("theme") || "dark";
+    function applyTheme(themeMode) { if(themeMode === "light") document.documentElement.classList.add("light-mode"); else document.documentElement.classList.remove("light-mode"); themeBtn.innerText = themeMode === "light" ? "🌙" : "☀️"; localStorage.setItem("theme", themeMode); }
+    applyTheme(theme);
+    themeBtn.onclick = () => { const newTheme = document.documentElement.classList.contains("light-mode") ? "dark" : "light"; applyTheme(newTheme); };
+    
+    function scrollToSection(id) { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }
+    document.querySelectorAll("[data-nav]").forEach(link => { link.addEventListener("click", (e) => { e.preventDefault(); scrollToSection(link.getAttribute("data-nav")); }); });
+    document.getElementById("heroCatalogBtn").onclick = () => scrollToSection("catalog");
+    document.getElementById("exploreBtn").onclick = () => scrollToSection("catalog");
+    document.getElementById("contactForm").addEventListener("submit", (e) => { e.preventDefault(); showToast("Xabar jo‘natildi!"); e.target.reset(); });
+    
+    renderCourses();
+    updateProfileUI();
+</script>
+</body>
+</html>
